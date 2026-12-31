@@ -8,6 +8,7 @@ import numpy as np
 import pandas as pd
 
 from .engine import Config, metrics, run
+from .indicators import technical
 
 
 class MarketDataError(RuntimeError):
@@ -144,6 +145,7 @@ def analyze_market(symbols, period="2y", profile="balanced", top_n=4):
             "trailing_adjusted_high": float(trailing.max()),
             "trailing_start": _date(trailing.index[0]),
             "metrics": metrics(aligned[s]),
+            "technical": technical(h.adjusted),
         })
     portfolio = None
     portfolio_note = None

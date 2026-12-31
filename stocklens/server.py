@@ -1,13 +1,13 @@
 from pathlib import Path
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from .engine import Config, PROFILES, read_prices, run
 from .demo import demo_prices
-from . import market
+from . import market, research
 
 ROOT=Path(__file__).resolve().parents[1]
-app=FastAPI(title="StockLens Research API",version="1.1.0")
+app=FastAPI(title="StockLens Research API",version="1.2.0")
 
 class AnalysisRequest(BaseModel):
     csv_text: str|None=Field(default=None,max_length=8_000_000)
@@ -52,6 +52,65 @@ def market_analysis(req: MarketRequest):
         if req.profile not in PROFILES:
             raise ValueError("Unknown risk profile.")
         return market.analyze_market([s.strip().upper() for s in req.symbols], req.period, req.profile, req.top_n)
+    except (ValueError, OverflowError) as exc:
+        raise HTTPException(422, str(exc)) from exc
+    except market.MarketDataError as exc:
+        raise HTTPException(503, str(exc)) from exc
+
+class SymbolRequest(BaseModel):
+    symbols: list[str] = Field(min_length=1, max_length=10)
+
+def normalize_symbols(symbols):
+    return [s.strip().upper() for s in symbols]
+
+@app.get("/api/market/company")
+def company_research(symbol: str):
+    try:
+        return research.company(symbol.strip().upper())
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    except market.MarketDataError as exc:
+        raise HTTPException(503, str(exc)) from exc
+
+@app.get("/api/market/peers")
+def industry_peers(symbol: str):
+    try:
+        return research.peers(symbol.strip().upper())
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    except market.MarketDataError as exc:
+        raise HTTPException(503, str(exc)) from exc
+
+@app.post("/api/market/compare")
+def peer_comparison(req: SymbolRequest):
+    try:
+        return {"companies": research.compare(normalize_symbols(req.symbols))}
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+
+@app.post("/api/market/quotes")
+def watchlist_quotes(req: SymbolRequest):
+    try:
+        return {"quotes": research.quotes(normalize_symbols(req.symbols))}
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+
+@app.post("/api/market/pdf")
+def report_pdf(req: MarketRequest):
+    from .pdf_report import build
+    try:
+        if req.profile not in PROFILES:
+            raise ValueError("Unknown risk profile.")
+        symbols = normalize_symbols(req.symbols)
+        result = market.analyze_market(symbols, req.period, req.profile, req.top_n)
+        companies = {}
+        for symbol in symbols[:5]:
+            try:
+                companies[symbol] = research.company(symbol)
+            except market.MarketDataError:
+                pass
+        return Response(build(result, companies), media_type="application/pdf",
+                        headers={"Content-Disposition": "attachment; filename=stocklens-research.pdf"})
     except (ValueError, OverflowError) as exc:
         raise HTTPException(422, str(exc)) from exc
     except market.MarketDataError as exc:

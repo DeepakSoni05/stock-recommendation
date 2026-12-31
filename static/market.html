@@ -6,7 +6,7 @@
 </head><body>
 <header class="topbar"><div class="brand"><span class="logo">SL</span><div><strong>StockLens</strong><small>MARKET EXPLORER</small></div></div><div class="header-right"><a class="nav-link" href="/">Portfolio / CSV research</a><a href="/docs">API docs ↗</a></div></header>
 <main class="market-main">
-<div class="intro"><div><p class="eyebrow">MARKET EXPLORER</p><h1>Find a company</h1><p>Research Indian and US stocks using automatically retrieved daily price history.</p></div></div>
+<div class="intro"><div><p class="eyebrow">MARKET EXPLORER</p><h1>Find a company</h1><p>Company financials, market history, technical indicators and portfolio research for Indian and US stocks.</p></div></div>
 <section class="panel search-panel">
  <form id="searchForm" class="search-form"><div><label for="query">Company name or stock ticker</label><input id="query" placeholder="e.g. Reliance, TCS, ICICI Bank, Apple" autocomplete="off" required maxlength="80"></div><button class="primary" id="searchBtn" type="submit">Search</button></form>
  <p id="searchStatus" role="status" aria-live="polite">Search by company name, then select the exchange listing.</p>
@@ -22,13 +22,25 @@
   <p>One stock: individual analysis. Three or more: risk-aware portfolio backtest too. Select stocks from one currency market.</p>
  </div>
 </section>
+<section class="panel watch-panel"><div class="panel-head"><div><h2>Watchlist</h2><p>Saved on this browser. Check daily closes against your chosen price levels.</p></div><button class="secondary" id="watchCheck">Refresh</button></div>
+<div id="watchRows"></div><p id="watchStatus" role="status"></p><label class="watch-check"><input type="checkbox" id="autoWatch"> Check every five minutes while this page is visible</label></section>
 <div id="marketStatus" role="status" aria-live="polite"></div>
 <div id="results" hidden>
- <section class="panel" id="stockPanel"><div class="panel-head"><div><h2 id="stockTitle">Stock overview</h2><p id="sourceLine"></p></div><button id="exportMarket" class="secondary">Export JSON</button></div><div id="stockCards"></div></section>
+ <section class="panel" id="stockPanel"><div class="panel-head"><div><h2 id="stockTitle">Stock overview</h2><p id="sourceLine"></p></div><div class="report-actions"><button id="watchAdd" class="secondary">+ Watchlist</button><button id="exportMarket" class="secondary">Export JSON</button><button id="exportPDF" class="secondary">Download PDF</button></div></div><div id="stockCards"></div></section>
  <section class="panel"><div class="panel-head"><div><h2>Historical performance</h2><p id="dateRange"></p></div></div><canvas id="marketChart" role="img" aria-label="Indexed adjusted-price history comparing stocks against their benchmark"></canvas><div id="marketLegend" class="market-legend"></div><p>Indexed to 100 on the first common trading session. Stock adjusted-close series account for reported corporate actions; the index is a price benchmark.</p></section>
  <section class="panel table-panel"><div class="panel-head"><div><h2>Returns and risk</h2><p>Measured on the same aligned daily sessions.</p></div></div><div class="table-scroll"><table class="market-table"><thead><tr><th>Symbol</th><th>Total return</th><th>Annualized return</th><th>Annualized volatility</th><th>Sharpe</th><th>Max drawdown</th></tr></thead><tbody id="comparison"></tbody></table></div><p>Sharpe assumes a 0% risk-free rate. Historical returns are not forecasts.</p></section>
+ <section class="panel" id="researchPanel">
+ <div class="panel-head research-heading"><div><h2>Company intelligence</h2><p>Fundamentals, recent results, technical indicators and headlines.</p></div><div><label for="focusTicker">Company</label><select id="focusTicker"></select></div></div>
+ <div id="technicalSummary"></div>
+ <div class="research-chart"><div class="panel-head"><div><h3>Adjusted price and moving averages</h3><p>Last 120 available trading sessions</p></div></div><canvas id="technicalChart" role="img" aria-label="Adjusted price and moving averages"></canvas><div id="technicalLegend" class="market-legend"></div></div>
+ <p id="companyStatus" role="status" aria-live="polite"></p>
+ <div id="fundamentalBlock" hidden><h3>Key fundamentals</h3><p id="companyIdentity"></p><div class="metrics research-metrics" id="fundamentalMetrics"></div></div>
+ <div id="quarterlyBlock" hidden><h3>Quarterly results</h3><p id="quarterlyCurrency"></p><div class="table-scroll research-table"><table><thead><tr><th>Quarter end</th><th>Revenue</th><th>Net income</th></tr></thead><tbody id="quarterlyRows"></tbody></table></div></div>
+ <div id="newsBlock" hidden><h3>Company headlines</h3><p>English keyword tone only; not an article-level opinion or verified sentiment analysis.</p><div id="newsRows"></div></div>
+ <section class="peer-section"><div class="panel-head"><div><h3>Peer and sector comparison</h3><p>Compare selected listings or find possible same-industry peers from the provider.</p></div><div class="report-actions"><button class="secondary" id="compareSelected">Compare selected</button><button class="secondary" id="findPeers">Find industry peers</button></div></div><p id="peerStatus" role="status"></p><div class="table-scroll research-table" id="peerTable" hidden><table><thead><tr><th>Company</th><th>Industry</th><th>P/E</th><th>P/B</th><th>ROE</th><th>Debt / equity</th><th>Profit margin</th></tr></thead><tbody id="peerRows"></tbody></table></div></section>
+ </section>
  <section id="portfolioPanel" class="panel table-panel" hidden><div class="panel-head"><div><h2>Portfolio backtest</h2><p id="portfolioSettings"></p></div></div><div id="portfolioMetrics" class="metrics"></div><div class="table-scroll"><table class="market-table"><thead><tr><th>Symbol</th><th>Score / 100</th><th>Model target weight</th><th>Momentum</th></tr></thead><tbody id="portfolioRank"></tbody></table></div><p>Hypothetical long-only allocation, 40% maximum per holding. Results are not trade instructions.</p></section>
  <div id="portfolioNote"></div>
 </div>
 <footer>Data: Yahoo Finance via the unofficial yfinance library. Daily bars may be delayed or incomplete; the latest session may be provisional. For personal research and education only. No live trading, price forecasts or investment recommendations.</footer>
-</main><script src="/market.js"></script></body></html>
+</main><script src="/market.js"></script><script src="/research.js"></script></body></html>

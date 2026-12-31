@@ -13,7 +13,7 @@ async function request(url,opts={}){
  if(!r.ok)throw new Error(typeof body.detail==="string"?body.detail:"Unable to complete request.");
  return body;
 }
-function resetReport(){report=null;$("results").hidden=true;status("marketStatus","");}
+function resetReport(){report=null;$("results").hidden=true;status("marketStatus","");if(typeof resetResearch==="function")resetResearch();}
 function selectionChanged(){
  resetReport();
  $("selection").hidden=selected.size===0;$("profileBox").hidden=selected.size<3;
@@ -78,6 +78,7 @@ function render(data){
   $("portfolioRank").replaceChildren();for(const r of p.rankings)tableRow($("portfolioRank"),[r.asset,num(r.score),pct(r.weight),pct(r.momentum)]);
  }
  draw();
+ if(typeof renderResearch==="function")renderResearch(data);
 }
 function draw(){
  if(!report||$("results").hidden)return;

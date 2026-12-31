@@ -26,6 +26,8 @@ Open http://127.0.0.1:8000 in a browser. Interactive API documentation: http://1
 
 ### Search a company without a CSV
 
+On Windows, you can also double-click `start-stocklens.bat` to create a virtual environment, install dependencies and start the local server.
+
 Open http://127.0.0.1:8000/market.html (or click **Search company / ticker** in the dashboard). Type a company name such as ICICI Bank, Reliance, TCS or Apple; choose the correct listing from the search results. The first selection automatically runs the stock analysis. Add up to ten listings from the same currency market and click Analyze selected.
 
 - Individual stocks: latest available daily close, adjusted daily change, trailing adjusted-close range, return, CAGR, volatility, Sharpe, drawdown and normalized comparison chart.
@@ -34,12 +36,39 @@ Open http://127.0.0.1:8000/market.html (or click **Search company / ticker** in 
 - Provider: [yfinance](https://ranaroussi.github.io/yfinance/) uses public Yahoo Finance data. It is unofficial, intended for personal research, and not a licensed real-time feed. Network access, provider availability and the applicable data terms matter. A daily close may be provisional during a session. No credentials or Groww account are required. Data is retrieved on demand and cached in memory for up to five minutes; no real market data is bundled or redistributed.
 - If a lookup fails, retry later or use the CSV dashboard. The offline HTML remains fully synthetic and does not connect to any provider.
 
+### Equity research workstation (v1.2)
+
+After selecting a company, StockLens automatically retrieves available **company fundamentals, quarterly reported results and recent headline links**, separately from price history so unavailable company data does not break the main analysis.
+
+- Technical analysis: Wilder RSI(14), SMA(20/50/200), EMA(12/26) and MACD(12/26/9), calculated using available adjusted closes; chart shows the last 120 sessions after warming up against all downloaded history. Insufficient history is displayed as N/A.
+- Valuation and financial ratios: provider-reported market cap, trailing and forward P/E, price/book, ROE, debt/equity, trailing EPS and profit margin. Debt/equity is normalized from provider percentage points to a ratio; ROE and profit margin are displayed in percent. Compare ratios only with relevant accounting/industry context, especially for financial companies. Dates are provider retrieval timestamps, not the period of every ratio. Quarterly rows retain their actual reported period end and financial currency; no missing values are imputed.
+- News: headline, publisher, available publication timestamp and link to original coverage. A transparent English keyword-count heuristic labels headline tone; it does **not** summarize articles or reliably measure sentiment, interpret negation, or predict returns.
+- Peer comparison: compare up to five selected same-market listings, or look for candidate companies returned by Yahoo's industry endpoint. Regional industry data may be unavailable or incomplete; suggested peers are not a verified peer universe. If suggestions are unavailable, select suitable peers manually.
+- Download PDF: generates a private-use research PDF in the backend with price/return metrics, technical analysis, fundamentals, quarterly data, headlines, and portfolio backtest if available. Company research is included for the first five selected listings; price analysis covers all selected stocks.
+- Watchlist: save up to ten listings in browser local storage. Choose above/below thresholds and refresh manually, or opt in to five-minute checks while the page is visible. Alerts compare reported daily close against threshold and appear in the interface. They are not real-time, background, email, SMS, or order alerts, and can be stale; watchlists are not synced across browsers.
+
+Company research is cached for a 15-minute time bucket; failures and missing fields are clearly labelled. The Yahoo provider is unofficial and intended for personal use. No news text, prices, or fundamentals are packaged into the repository; providers may change data formats and availability. Verify any data used for decisions against official disclosures or a licensed source.
+
+### Local container deployment
+
+To check real provider connectivity on your own network, run `python -m stocklens.smoke --symbol TCS.NS`. It exercises company search, daily history, fundamentals, quarterly statements and news and prints only status. You can also manually run the **Market provider connectivity (manual)** workflow from GitHub Actions (provider service/network restrictions may cause that optional check to fail). The automated test fixtures do not represent actual market prices.
+
+A Dockerfile and Compose configuration provide a reproducible private deployment:
+
+```bash
+docker compose up --build
+```
+
+Open http://127.0.0.1:8000/market.html. The Compose port is bound to localhost. The health endpoint is `/api/health`. Container installation requires access to the Python package index and live features require access to Yahoo Finance. To host remotely, use a private authenticated deployment and check your source's data-use terms; a public-facing real-data service requires appropriate data rights and additional rate limiting/security. The included synthetic offline report can be publicly shared independently. No hosting credentials or broker credentials are required for local use.
+
 ### Run from the terminal
 
 ```bash
 python -m stocklens.cli --out reports/latest
 python -m stocklens.cli --csv data/demo_prices.csv --benchmark DEMO_INDEX --profile conservative --top-n 4 --cost-bps 10 --out reports/custom
 python -m unittest discover -s tests -v
+node tests/test_market_ui.js
+node tests/test_research_ui.js
 python -m stocklens.offline
 ```
 
@@ -109,6 +138,9 @@ FastAPI → interactive dashboard and JSON / CLI CSV exports
 - `stocklens/cli.py` — CLI and reproducible report exports
 - `stocklens/server.py` — FastAPI endpoints and local dashboard
 - `stocklens/market.py` — read-only market-data search, daily history validation and analysis
+- `stocklens/indicators.py` — technical indicators using adjusted closes
+- `stocklens/research.py` — provider fundamentals, quarterly results, linked headlines, peer suggestions and watchlist closes
+- `stocklens/pdf_report.py` — server-generated personal research PDF
 - `static/` — responsive HTML, CSS and JavaScript UI
 - `stocklens/offline.py` — generate the standalone offline demonstration
 - `tests/` — unit and API integration tests
