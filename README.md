@@ -11,7 +11,7 @@ StockLens ranks assets using relative returns and risk metrics, creates hypothet
 ## Try it
 
 - Download the [offline demo HTML](reports/StockLens_Offline_Demo.html) (use GitHub's download raw file button) and open it in your browser (no installation or network required). Switch among the three precomputed profiles and export the underlying JSON.
-- For data upload and configurable backtesting, run the full app:
+- For company-name search, automatic price history, CSV upload and configurable backtesting, run the full app:
 
 ```bash
 python -m venv .venv
@@ -22,7 +22,17 @@ pip install -r requirements.txt
 python -m uvicorn stocklens.server:app --host 127.0.0.1 --port 8000
 ```
 
-Open http://127.0.0.1:8000 in a browser. Interactive API documentation: http://127.0.0.1:8000/docs. The application runs locally and does not send uploaded prices to any external service.
+Open http://127.0.0.1:8000 in a browser. Interactive API documentation: http://127.0.0.1:8000/docs. The application runs locally and does not send uploaded prices to any external service. Company searches and ticker history requests are sent to the market-data provider.
+
+### Search a company without a CSV
+
+Open http://127.0.0.1:8000/market.html (or click **Search company / ticker** in the dashboard). Type a company name such as ICICI Bank, Reliance, TCS or Apple; choose the correct listing from the search results. The first selection automatically runs the stock analysis. Add up to ten listings from the same currency market and click Analyze selected.
+
+- Individual stocks: latest available daily close, adjusted daily change, trailing adjusted-close range, return, CAGR, volatility, Sharpe, drawdown and normalized comparison chart.
+- Three or more stocks: also run the existing portfolio ranking and walk-forward backtest with 126-session lookback, up to four holdings, 21-session rebalance and 10 bps transaction cost. Export the full report as JSON.
+- NSE/BSE stocks use Nifty 50 (Sensex for exclusively BSE listings); US stocks use the S&P 500 price index. The connector rejects mixed currency portfolios. Returns use adjusted closing prices and common available sessions, never forward-filling. Benchmark price indexes do not include dividends.
+- Provider: [yfinance](https://ranaroussi.github.io/yfinance/) uses public Yahoo Finance data. It is unofficial, intended for personal research, and not a licensed real-time feed. Network access, provider availability and the applicable data terms matter. A daily close may be provisional during a session. No credentials or Groww account are required. Data is retrieved on demand and cached in memory for up to five minutes; no real market data is bundled or redistributed.
+- If a lookup fails, retry later or use the CSV dashboard. The offline HTML remains fully synthetic and does not connect to any provider.
 
 ### Run from the terminal
 
@@ -47,7 +57,7 @@ date,INDEX,ASSET_A,ASSET_B,ASSET_C,ASSET_D
 
 This two-row fragment illustrates the schema only. Actual input requires at least **lookback + 63** complete observations, 3–49 investment assets plus a benchmark, positive finite prices, unique ISO dates (YYYY-MM-DD) and no missing values. Dates are sorted; unaligned series are rejected rather than imputed. Include a broad, appropriate benchmark in the same currency and session calendar. The benchmark is excluded from candidates. Use an appropriate point-in-time asset universe where possible.
 
-For real-market research, obtain data through a provider you are authorised to use, export adjusted close series with dates aligned on common sessions, and upload the CSV. No external data-feed integration or live-market-data claim. The bundled 900-row, 8-asset synthetic CSV is reproducible with `python -m stocklens.demo`.
+For an alternative real-market data source, obtain data through a provider you are authorised to use, export adjusted close series with dates aligned on common sessions, and upload the CSV. The bundled 900-row, 8-asset synthetic CSV is reproducible with `python -m stocklens.demo`.
 
 ## Methodology
 
@@ -98,6 +108,7 @@ FastAPI → interactive dashboard and JSON / CLI CSV exports
 - `stocklens/demo.py` — seeded synthetic prices
 - `stocklens/cli.py` — CLI and reproducible report exports
 - `stocklens/server.py` — FastAPI endpoints and local dashboard
+- `stocklens/market.py` — read-only market-data search, daily history validation and analysis
 - `static/` — responsive HTML, CSS and JavaScript UI
 - `stocklens/offline.py` — generate the standalone offline demonstration
 - `tests/` — unit and API integration tests
@@ -109,7 +120,7 @@ The balanced profile on the synthetic data evaluates 773 sessions and 37 rebalan
 
 ## Validation and limitations
 
-Unit tests cover scale invariance, timing and future-data perturbation, zero/missing/infinite prices, duplicate dates/columns, allocation caps, drawdown, transaction costs and benchmark exclusion. API tests cover data upload, invalid inputs, changed parameters and dashboard delivery. **The engine does not predict future stock prices.** Simulated and historical backtests cannot establish future returns. Survivorship bias, ex-post universe selection, regime changes, corporate-action mistakes, execution frictions, lack of point-in-time fundamentals and untested parameter choices can materially change results. Additional validation on independently sourced real-market data and a fixed holdout protocol would be needed before investment research conclusions. No brokerage integration.
+Unit tests cover scale invariance, timing and future-data perturbation, zero/missing/infinite prices, duplicate dates/columns, allocation caps, drawdown, transaction costs and benchmark exclusion. API tests cover data upload, invalid inputs, changed parameters and dashboard delivery. Market integration tests use deterministic mocked provider responses; they do not require network access or claim to validate live availability. **The engine does not predict future stock prices.** Simulated and historical backtests cannot establish future returns. Survivorship bias, ex-post universe selection, regime changes, corporate-action mistakes, execution frictions, lack of point-in-time fundamentals and untested parameter choices can materially change results. Additional validation on independently sourced real-market data and a fixed holdout protocol would be needed before investment research conclusions. No brokerage integration.
 
 ## Suggested interview walkthrough
 

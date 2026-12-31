@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StockLens — Company Search</title>
+<link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/market.css">
+</head><body>
+<header class="topbar"><div class="brand"><span class="logo">SL</span><div><strong>StockLens</strong><small>MARKET EXPLORER</small></div></div><div class="header-right"><a class="nav-link" href="/">Portfolio / CSV research</a><a href="/docs">API docs ↗</a></div></header>
+<main class="market-main">
+<div class="intro"><div><p class="eyebrow">MARKET EXPLORER</p><h1>Find a company</h1><p>Research Indian and US stocks using automatically retrieved daily price history.</p></div></div>
+<section class="panel search-panel">
+ <form id="searchForm" class="search-form"><div><label for="query">Company name or stock ticker</label><input id="query" placeholder="e.g. Reliance, TCS, ICICI Bank, Apple" autocomplete="off" required maxlength="80"></div><button class="primary" id="searchBtn" type="submit">Search</button></form>
+ <p id="searchStatus" role="status" aria-live="polite">Search by company name, then select the exchange listing.</p>
+ <div id="matches" class="matches"></div>
+ <div id="selection" hidden>
+  <div class="selected-head"><h2>Selected stocks</h2><button id="clear" class="text-link" type="button">Clear all</button></div>
+  <div id="chips" class="chips"></div>
+  <div class="market-controls">
+   <div><label for="periodSelect">Price history</label><select id="periodSelect"><option value="1y">1 year</option><option value="2y" selected>2 years</option><option value="5y">5 years</option></select></div>
+   <div id="profileBox" hidden><label for="risk">Portfolio profile</label><select id="risk"><option value="conservative">Conservative</option><option value="balanced" selected>Balanced</option><option value="growth">Growth</option></select></div>
+   <button id="analyze" class="primary" type="button">Analyze selected</button>
+  </div>
+  <p>One stock: individual analysis. Three or more: risk-aware portfolio backtest too. Select stocks from one currency market.</p>
+ </div>
+</section>
+<div id="marketStatus" role="status" aria-live="polite"></div>
+<div id="results" hidden>
+ <section class="panel" id="stockPanel"><div class="panel-head"><div><h2 id="stockTitle">Stock overview</h2><p id="sourceLine"></p></div><button id="exportMarket" class="secondary">Export JSON</button></div><div id="stockCards"></div></section>
+ <section class="panel"><div class="panel-head"><div><h2>Historical performance</h2><p id="dateRange"></p></div></div><canvas id="marketChart" role="img" aria-label="Indexed adjusted-price history comparing stocks against their benchmark"></canvas><div id="marketLegend" class="market-legend"></div><p>Indexed to 100 on the first common trading session. Stock adjusted-close series account for reported corporate actions; the index is a price benchmark.</p></section>
+ <section class="panel table-panel"><div class="panel-head"><div><h2>Returns and risk</h2><p>Measured on the same aligned daily sessions.</p></div></div><div class="table-scroll"><table class="market-table"><thead><tr><th>Symbol</th><th>Total return</th><th>Annualized return</th><th>Annualized volatility</th><th>Sharpe</th><th>Max drawdown</th></tr></thead><tbody id="comparison"></tbody></table></div><p>Sharpe assumes a 0% risk-free rate. Historical returns are not forecasts.</p></section>
+ <section id="portfolioPanel" class="panel table-panel" hidden><div class="panel-head"><div><h2>Portfolio backtest</h2><p id="portfolioSettings"></p></div></div><div id="portfolioMetrics" class="metrics"></div><div class="table-scroll"><table class="market-table"><thead><tr><th>Symbol</th><th>Score / 100</th><th>Model target weight</th><th>Momentum</th></tr></thead><tbody id="portfolioRank"></tbody></table></div><p>Hypothetical long-only allocation, 40% maximum per holding. Results are not trade instructions.</p></section>
+ <div id="portfolioNote"></div>
+</div>
+<footer>Data: Yahoo Finance via the unofficial yfinance library. Daily bars may be delayed or incomplete; the latest session may be provisional. For personal research and education only. No live trading, price forecasts or investment recommendations.</footer>
+</main><script src="/market.js"></script></body></html>

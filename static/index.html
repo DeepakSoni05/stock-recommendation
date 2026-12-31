@@ -10,7 +10,7 @@
 <main class="layout">
 <aside class="sidebar">
   <div class="sidebar-heading"><h2>Research setup</h2><p>Define the universe and simulation.</p></div>
-  <section class="data-area"><label for="csv">Price dataset</label><div id="dataInfo" class="dataset">Demo universe · 8 assets</div><label class="upload" for="csv">Upload adjusted-close CSV</label><input id="csv" type="file" accept=".csv,text/csv" class="visually-hidden"><a href="#" id="demoReset" class="text-link">Use synthetic sample</a></section>
+  <section class="data-area"><a href="/market.html" class="upload" style="display:block;text-decoration:none;font-weight:700;border-style:solid">Search company / ticker ↗</a><p class="helper" style="min-height:0">Automatically retrieve stock price history.</p><label for="csv">Price dataset</label><div id="dataInfo" class="dataset">Demo universe · 8 assets</div><label class="upload" for="csv">Upload adjusted-close CSV</label><input id="csv" type="file" accept=".csv,text/csv" class="visually-hidden"><a href="#" id="demoReset" class="text-link">Use synthetic sample</a></section>
   <label for="benchmark">Benchmark</label><select id="benchmark"><option>DEMO_INDEX</option></select>
   <label>Risk profile</label><div class="profiles" role="group" aria-label="Risk profile"><button data-profile="conservative">Conservative</button><button data-profile="balanced" class="selected" aria-pressed="true">Balanced</button><button data-profile="growth">Growth</button></div><p class="helper" id="profileHelp">Balances momentum and risk-adjusted returns.</p>
   <label for="lookback">Lookback window</label><select id="lookback"><option value="63">63 sessions</option><option value="126" selected>126 sessions</option><option value="252">252 sessions</option></select>
