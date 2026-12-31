@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StockLens — Portfolio Research</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="topbar"><div class="brand"><span class="logo">SL</span><div><strong>StockLens</strong><small>PORTFOLIO RESEARCH</small></div></div><div class="header-right"><span id="dataBadge" class="badge">SYNTHETIC DEMO</span><a href="/docs" target="_blank" rel="noopener">API docs ↗</a></div></header>
+<main class="layout">
+<aside class="sidebar">
+  <div class="sidebar-heading"><h2>Research setup</h2><p>Define the universe and simulation.</p></div>
+  <section class="data-area"><label for="csv">Price dataset</label><div id="dataInfo" class="dataset">Demo universe · 8 assets</div><label class="upload" for="csv">Upload adjusted-close CSV</label><input id="csv" type="file" accept=".csv,text/csv" class="visually-hidden"><a href="#" id="demoReset" class="text-link">Use synthetic sample</a></section>
+  <label for="benchmark">Benchmark</label><select id="benchmark"><option>DEMO_INDEX</option></select>
+  <label>Risk profile</label><div class="profiles" role="group" aria-label="Risk profile"><button data-profile="conservative">Conservative</button><button data-profile="balanced" class="selected" aria-pressed="true">Balanced</button><button data-profile="growth">Growth</button></div><p class="helper" id="profileHelp">Balances momentum and risk-adjusted returns.</p>
+  <label for="lookback">Lookback window</label><select id="lookback"><option value="63">63 sessions</option><option value="126" selected>126 sessions</option><option value="252">252 sessions</option></select>
+  <label for="topn">Holdings</label><select id="topn"><option>3</option><option selected>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select>
+  <label for="rebalance">Rebalance interval</label><select id="rebalance"><option value="5">5 sessions</option><option value="10">10 sessions</option><option value="21" selected>21 sessions (monthly)</option><option value="42">42 sessions</option><option value="63">63 sessions</option></select>
+  <label for="cost">Trading cost <span id="costLabel">10 bps</span></label><input id="cost" type="range" min="0" max="100" value="10" step="5">
+  <button class="primary" id="run">Run research <span>→</span></button>
+  <div class="side-note"><strong>No future-data leakage</strong><p>Signals are calculated at the previous close. Rebalance orders execute at the next close.</p></div>
+</aside>
+<article class="content">
+  <div class="intro"><div><p class="eyebrow">RESEARCH WORKSPACE</p><h1>Portfolio analysis</h1><p id="subhead">Risk-aware screening and walk-forward strategy evaluation.</p></div><button class="secondary" id="export" disabled>↓ Export report</button></div>
+  <div id="status" role="status" aria-live="polite">Loading research results…</div>
+  <section class="metrics" id="metrics" aria-label="Performance summary"></section>
+  <section class="panel chart-panel"><div class="panel-head"><div><h2>Backtest equity curve</h2><p id="chartPeriod">Net of configured transaction costs</p></div><div class="legend"><span><i class="dot strategy"></i>Strategy</span><span><i class="dot benchmark"></i>Benchmark</span></div></div><canvas id="equity" aria-label="Line chart comparing cumulative portfolio and benchmark NAV" role="img"></canvas><div class="chart-footer"><span id="period"></span><span>Starting NAV = 1.00</span></div></section>
+  <div class="split">
+    <section class="panel"><div class="panel-head"><div><h2>Model allocation</h2><p>Latest signal · long-only · maximum 40% per asset</p></div></div><div id="allocation"></div><p class="footnote">Hypothetical target weights for the next rebalance, not current historical holdings.</p></section>
+    <section class="panel"><div class="panel-head"><div><h2>Execution audit</h2><p>Backtest activity and costs</p></div></div><div id="audit" class="audit"></div><div class="note">Turnover counts both sales and purchases. Benchmark is frictionless.</div></section>
+  </div>
+  <section class="panel table-panel"><div class="panel-head"><div><h2>Asset rankings</h2><p id="rankSubtitle">Cross-sectional factors on the latest lookback window.</p></div><span class="mini-badge">EXPLAINABLE</span></div><div class="table-scroll"><table><thead><tr><th>Rank</th><th>Asset</th><th>Score</th><th>Momentum</th><th>Volatility</th><th>Sharpe</th><th>Drawdown</th><th>Weight</th></tr></thead><tbody id="rankings"></tbody></table></div><p class="footnote">Factor percentile ranks weighted by profile. Sharpe uses a 0% risk-free rate; volatility is annualised.</p></section>
+  <footer>Educational research prototype. Synthetic data demonstrates functionality, not investment performance. Historical outcomes do not establish future returns.</footer>
+</article>
+</main>
+<script src="/app.js"></script>
+</body></html>
